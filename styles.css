@@ -334,18 +334,45 @@ a {
 
 .button--file,
 #visual-im .button.button--file {
-  padding: 0.6rem 1.25rem;
-  background: #2b63c4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.6rem 0.55rem 1.4rem;
+  background: linear-gradient(135deg, #2f6fe0, #1b4aa8);
   color: var(--white);
-  border-radius: 0.4rem;
+  border-radius: 999px;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 16px rgba(27, 74, 168, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.button--file::after {
+  content: "\2197";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  background: var(--white);
+  color: #1b4aa8;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 0.2s ease;
 }
 
 .button--file:hover,
 #visual-im .button.button--file:hover {
-  background: #1d4a9c;
+  background: linear-gradient(135deg, #2f6fe0, #1b4aa8);
   color: var(--white);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(27, 74, 168, 0.45);
+}
+
+.button--file:hover::after {
+  transform: translate(2px, -2px);
 }
 
 .title-page .details {
@@ -379,7 +406,8 @@ a {
 
 .refs__list {
   margin: 0;
-  padding-left: 1.4rem;
+  padding: 0;
+  list-style: none;
   color: var(--maroon);
   font-size: 0.95rem;
   line-height: 1.55;
@@ -387,13 +415,9 @@ a {
 
 .refs__list li {
   margin-bottom: 0.9rem;
-  padding-left: 0.25rem;
+  padding-left: 1.75rem;
+  text-indent: -1.75rem;
   overflow-wrap: anywhere;
-}
-
-.refs__list li::marker {
-  color: var(--maroon-soft);
-  font-weight: 800;
 }
 
 .refs__list a {
