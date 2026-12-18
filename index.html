@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="progress" aria-hidden="true"></div>
 
   <header class="nav">
     <a class="nav__brand" href="#top">M. Daligdig</a>
@@ -116,7 +117,7 @@
     <!-- 4. LISTENING-SPEAKING IM -->
     <section class="section im" id="listening-speaking-im" aria-labelledby="ls-title">
       <h2 class="heading" id="ls-title"><span class="heading__num">4.</span> Listening–Speaking IM</h2>
-      <p class="section__lead">Podcast, QR code, documentation and integrated activities.</p>
+      <p class="section__lead">A podcast-based material with documentation and integrated listening and speaking activities.</p>
 
       <article class="feature">
         <a class="preview" href="https://drive.google.com/file/d/1zU2dcNGwZpFrvxqQjdiJ5yWr7JpuPX2n/view?usp=drive_link" target="_blank" rel="noopener">
@@ -124,7 +125,7 @@
         </a>
         <div class="feature__body">
           <h3 class="card__title">Listening–Speaking IM</h3>
-          <p class="card__text">Podcast, QR code, documentation and integrated activities.</p>
+          <p class="card__text">A podcast-based instructional material that builds listening and speaking skills, with documentation and integrated activities.</p>
           <a class="button button--file" href="https://drive.google.com/file/d/1zU2dcNGwZpFrvxqQjdiJ5yWr7JpuPX2n/view?usp=drive_link" target="_blank" rel="noopener">Click here to open the full Listening–Speaking IM</a>
         </div>
       </article>
@@ -227,6 +228,18 @@
     </div>
   </footer>
 
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="lightbox__btn lightbox__close" type="button" aria-label="Close">&times;</button>
+    <button class="lightbox__btn lightbox__nav lightbox__prev" type="button" aria-label="Previous image">&#8249;</button>
+    <button class="lightbox__btn lightbox__nav lightbox__next" type="button" aria-label="Next image">&#8250;</button>
+    <figure class="lightbox__figure">
+      <img class="lightbox__img" src="" alt="">
+      <figcaption class="lightbox__cap"></figcaption>
+      <a class="lightbox__open button button--file" href="#" target="_blank" rel="noopener" hidden>Open the full file</a>
+    </figure>
+  </div>
+
   <a class="to-top" href="#top" aria-label="Back to top">↑</a>
   <script>
     const toTop = document.querySelector('.to-top');
@@ -245,6 +258,135 @@
     };
     btn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
     document.querySelectorAll('.nav__links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  </script>
+
+  <script>
+    /* Scroll progress, reveal-on-scroll and active nav link */
+    (() => {
+      const root = document.documentElement;
+      const bar = document.querySelector('.progress');
+      const onScroll = () => {
+        const max = root.scrollHeight - innerHeight;
+        bar.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if ('IntersectionObserver' in window && !reduce) {
+        root.classList.add('js-reveal');
+        const items = document.querySelectorAll('.heading, .section__lead, .feature, .refs__group, .contents__list li, .details__row');
+        items.forEach(el => el.classList.add('reveal'));
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); } });
+        }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
+        items.forEach(el => io.observe(el));
+      }
+
+      const links = [...document.querySelectorAll('.nav__links a')];
+      const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+      if ('IntersectionObserver' in window) {
+        const spy = new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              links.forEach(a => a.classList.remove('is-active'));
+              const a = map.get(e.target.id);
+              if (a) a.classList.add('is-active');
+            }
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        map.forEach((_, id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+      }
+    })();
+  </script>
+
+  <script>
+    /* Click-to-enlarge image viewer */
+    (() => {
+      const box = document.getElementById('lightbox');
+      const img = box.querySelector('.lightbox__img');
+      const cap = box.querySelector('.lightbox__cap');
+      const openLink = box.querySelector('.lightbox__open');
+      const prev = box.querySelector('.lightbox__prev');
+      const next = box.querySelector('.lightbox__next');
+      const closeBtn = box.querySelector('.lightbox__close');
+      let group = [], index = 0, lastFocus = null;
+
+      const targets = [...document.querySelectorAll('.pages img, .preview img')];
+      targets.forEach(el => {
+        el.setAttribute('data-zoom', '');
+        const trigger = el.closest('.preview') || el;
+        if (trigger !== el) {
+          trigger.addEventListener('click', e => { e.preventDefault(); open(el); });
+        } else {
+          el.tabIndex = 0;
+          el.setAttribute('role', 'button');
+          el.addEventListener('click', () => open(el));
+          el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); } });
+        }
+      });
+
+      const fullSrc = el => el.src.replace('sz=w1000', 'sz=w2000');
+      const captionFor = el => {
+        const fig = el.closest('figure');
+        const c = fig && fig.querySelector('figcaption');
+        return c ? c.textContent : el.alt;
+      };
+
+      function show(i) {
+        index = (i + group.length) % group.length;
+        const el = group[index];
+        img.src = fullSrc(el);
+        img.alt = el.alt;
+        cap.textContent = captionFor(el);
+        const link = el.closest('.preview');
+        openLink.hidden = !link;
+        if (link) openLink.href = link.href;
+        const multi = group.length > 1;
+        prev.hidden = next.hidden = !multi;
+      }
+
+      function open(el) {
+        group = [...el.closest('.feature').querySelectorAll('.pages img, .preview img')];
+        lastFocus = document.activeElement;
+        show(group.indexOf(el));
+        box.hidden = false;
+        document.body.classList.add('lightbox-open');
+        requestAnimationFrame(() => box.classList.add('is-open'));
+        closeBtn.focus();
+      }
+
+      function close() {
+        box.classList.remove('is-open');
+        document.body.classList.remove('lightbox-open');
+        setTimeout(() => { box.hidden = true; img.src = ''; }, 250);
+        if (lastFocus) lastFocus.focus();
+      }
+
+      closeBtn.addEventListener('click', close);
+      prev.addEventListener('click', () => show(index - 1));
+      next.addEventListener('click', () => show(index + 1));
+      box.addEventListener('click', e => { if (e.target === box || e.target.classList.contains('lightbox__figure')) close(); });
+      document.addEventListener('keydown', e => {
+        if (box.hidden) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft' && group.length > 1) show(index - 1);
+        if (e.key === 'ArrowRight' && group.length > 1) show(index + 1);
+        if (e.key === 'Tab') {
+          const f = [...box.querySelectorAll('button:not([hidden]), a:not([hidden])')];
+          const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+
+      let sx = 0;
+      box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - sx;
+        if (Math.abs(dx) > 60 && group.length > 1) show(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    })();
   </script>
 </body>
 </html>
