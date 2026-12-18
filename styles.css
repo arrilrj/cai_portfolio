@@ -310,17 +310,6 @@ a {
   background: var(--yellow);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(1rem, 2.5vw, 2rem);
-}
-
-.grid--2 {
-  grid-template-columns: repeat(2, 1fr);
-  max-width: 62rem;
-}
-
 .feature {
   display: grid;
   grid-template-columns: minmax(12rem, 20rem) 1fr;
@@ -385,20 +374,24 @@ a {
   background: var(--yellow-tint);
 }
 
-.card__media {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 1rem;
+.preview {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  justify-self: center;
   background: var(--white);
-  border: 2px dashed var(--maroon-line);
-  color: var(--maroon-soft);
-  font-size: 0.95rem;
+  border: 12px solid var(--white);
+  box-shadow: 0 8px 22px rgba(128, 0, 0, 0.18);
+  transform: rotate(-3deg);
 }
 
-.card__media--tall {
-  aspect-ratio: 3 / 4;
-  margin-bottom: 0;
+.preview--alt {
+  transform: rotate(3deg);
+}
+
+.preview img {
+  width: 100%;
+  height: auto;
 }
 
 .card__title {
@@ -412,21 +405,6 @@ a {
   margin: 0.15rem 0 0;
   color: var(--maroon-soft);
   font-size: 0.95rem;
-}
-
-.reflection__box {
-  min-height: 16rem;
-  max-width: 56rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--yellow-tint);
-  border-left: 8px solid var(--yellow);
-}
-
-.reflection__box {
-  max-width: 56rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--yellow-tint);
-  border-left: 8px solid var(--yellow);
 }
 
 .footer {
@@ -449,13 +427,6 @@ a {
     grid-template-columns: 1fr;
   }
 
-  .feature .card__media--tall {
-    max-width: 20rem;
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 640px) {
@@ -486,11 +457,6 @@ a {
   .details__row {
     grid-template-columns: 1fr;
     gap: 0.15rem;
-  }
-
-  .grid,
-  .grid--2 {
-    grid-template-columns: 1fr;
   }
 
   .footer {
@@ -539,7 +505,7 @@ a {
 .snap--b { bottom: 0; left: 0; width: 52%; transform: rotate(-5deg); }
 .snap--b img { aspect-ratio: 3 / 4; }
 
-.snap::before, .card::before, .reflection__box::before {
+.snap::before {
   content: "";
   position: absolute;
   top: -0.7rem;
@@ -561,13 +527,6 @@ a {
 .contents__list li:nth-child(even) { transform: rotate(0.8deg); background: var(--yellow); }
 .contents__list a { padding: 0.9rem 1.25rem; }
 
-.card, .reflection__box { position: relative; background: var(--white); border: 0; box-shadow: 0 8px 22px rgba(128, 0, 0, 0.16); }
-.card { padding: 1rem 1rem 1.25rem; transform: rotate(-1.5deg); }
-.card:nth-child(even) { transform: rotate(1.5deg); }
-.grid { row-gap: 2.5rem; }
-.card__media { background: var(--yellow-tint); }
-.feature > .card__media { border: 12px solid var(--white); box-shadow: 0 8px 22px rgba(128, 0, 0, 0.18); transform: rotate(-3deg); }
-.reflection__box { background: repeating-linear-gradient(var(--white) 0 1.7rem, var(--maroon-line) 1.7rem calc(1.7rem + 1px)); }
 .reflection__sub { font-family: var(--font-script); font-weight: 400; font-size: 1.5rem; }
 
 .footer { align-items: center; justify-content: space-around; flex-wrap: wrap; gap: 3rem; padding-top: 5rem; padding-bottom: 4rem; }
@@ -718,7 +677,7 @@ a {
   .collage { display: none; }
   .title-page .details { display: block; }
   .heading { font-size: 3rem; }
-  .contents__list li, .card, .feature > .card__media { transform: none !important; }
+  .contents__list li, .preview { transform: none !important; }
 
   .title-page {
     break-after: page;
@@ -748,7 +707,6 @@ a {
     display: none;
   }
 
-  .card,
   .feature {
     break-inside: avoid;
   }
@@ -769,11 +727,9 @@ a {
 /* ===== Full width and responsive ===== */
 @media screen {
   :root { --gutter: clamp(1rem, 4vw, 5rem); }
-  .details__inner, .contents__list, .grid--2, .feature, .refs, .reflection__box { max-width: none; width: 100%; }
+  .details__inner, .contents__list, .feature, .refs { max-width: none; width: 100%; }
   .section__lead, .blank-text { max-width: 60ch; }
-  .grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
   .feature { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: center; }
-  .feature .card__media--tall { width: 100%; max-width: 28rem; justify-self: center; }
   .feature--book { grid-template-columns: 1fr; }
   .pages { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); width: 100%; }
   .pages figure { width: 100%; max-width: 32rem; justify-self: center; }
