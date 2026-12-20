@@ -134,7 +134,7 @@
       img.src = fullSrc(el);
       img.alt = el.alt;
       cap.textContent = captionFor(el);
-      const link = el.closest('.preview');
+      const link = el.closest('a.preview');
       openLink.hidden = !link;
       if (link) openLink.href = link.href;
       prev.hidden = next.hidden = group.length < 2;
@@ -160,8 +160,13 @@
     $$('.pages img, .preview img').forEach(el => {
       el.setAttribute('data-zoom', '');
       const link = el.closest('.preview');
-      if (link) {
+      if (link && link.tagName === 'A') {
         link.addEventListener('click', e => { e.preventDefault(); open(el); });
+      } else if (link) {
+        link.addEventListener('click', () => open(el));
+        link.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(el); }
+        });
       } else {
         el.tabIndex = 0;
         el.setAttribute('role', 'button');
